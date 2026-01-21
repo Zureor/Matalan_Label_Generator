@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matalan Label Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- HTML2PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <div class="bg-decoration"></div>
+
+    <div class="app-container">
+        <!-- Top Navigation -->
+        <nav class="navbar">
+            <div class="logo-section">
+                <img src="allport-pacd-logo.png" alt="Allport PACD Logo" class="logo-img">
+                <h1>Matalan Label Generator</h1>
+            </div>
+            <button id="instructionBtn" class="nav-icon-btn" title="Instructions">
+                <i data-lucide="info"></i>
+                <span>Help</span>
+            </button>
+        </nav>
+
+        <div class="main-content">
+            <!-- Sidebar Controls -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Configuration</h2>
+                    <p>Enter label details below</p>
+                </div>
+
+                <form id="labelForm">
+                    <div class="form-section">
+                        <label class="section-label">Dimensions</label>
+                        <div class="form-group">
+                            <select id="sizeSelector" class="custom-select">
+                                <option value="a5">A5</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <div class="form-section">
+                        <label class="section-label">Order Details</label>
+                        <div class="input-grid">
+                            <div class="form-group floating-group">
+                                <input type="text" id="poNumber" value="" placeholder=" ">
+                                <label for="poNumber">PO Number</label>
+                            </div>
+                            <div class="form-group floating-group">
+                                <input type="text" id="styleRef" value="" placeholder=" ">
+                                <label for="styleRef">Style Ref</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group floating-group">
+                        <textarea id="supplierName" rows="2" placeholder=" "></textarea>
+                        <label for="supplierName">Supplier Name</label>
+                    </div>
+
+                    <div class="form-group floating-group">
+                        <input type="text" id="factoryName" value="" placeholder=" ">
+                        <label for="factoryName">Factory Name</label>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="form-group floating-group">
+                            <input type="text" id="lineCode" value="" placeholder=" ">
+                            <label for="lineCode">Line Code</label>
+                        </div>
+                        <div class="form-group floating-group">
+                            <input type="text" id="packId" value="" placeholder=" ">
+                            <label for="packId">Pack ID</label>
+                        </div>
+                    </div>
+
+                    <div class="input-grid">
+                        <div class="form-group floating-group">
+                            <input type="text" id="boxQty" value="" placeholder=" ">
+                            <label for="boxQty">Box Qty</label>
+                        </div>
+                        <div class="form-group">
+                            <select id="division" class="custom-select">
+                                <option value="L - LADIES">L - LADIES</option>
+                                <option value="B - BOYS">B - BOYS</option>
+                                <option value="C - INFANTS">C - INFANTS</option>
+                                <option value="M - MENS">M - MENS</option>
+                                <option value="H - Homeware">H - Homeware</option>
+                                <option value="G - Girls">G - Girls</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group floating-group">
+                        <textarea id="description" rows="2" placeholder=" "></textarea>
+                        <label for="description">Product Description</label>
+                    </div>
+                </form>
+            </aside>
+
+            <!-- Preview Area -->
+            <main class="preview-stage">
+                <div class="toolbar-floating">
+                    <div class="toolbar-left">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Live Preview</span>
+                    </div>
+                    <div class="zoom-controls">
+                        <button id="zoomOut"><i data-lucide="minus"></i></button>
+                        <span>100%</span>
+                        <button id="zoomIn"><i data-lucide="plus"></i></button>
+                    </div>
+                    <button type="button" id="downloadBtn" class="primary-btn">
+                        <i data-lucide="download"></i> <span>Export PDF</span>
+                    </button>
+                </div>
+
+                <div class="canvas-wrapper">
+                    <!-- This div represents the A4 Page -->
+                    <div id="printArea" class="a4-page">
+                        <!-- Labels will be injected here via JS -->
+                        <div class="label-container" id="label1"></div>
+                        <div class="label-container" id="label2"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Template for a single label -->
+    <template id="labelTemplate">
+        <div class="label-content">
+            <div class="row">
+                <span class="label-key">PO NUMBER</span>
+                <span class="label-value" data-key="poNumber"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">STYLE REF</span>
+                <span class="label-value" data-key="styleRef"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">SUPPLIER NAME</span>
+                <span class="label-value" data-key="supplierName"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">FACTORY NAME</span>
+                <span class="label-value" data-key="factoryName"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">LINE CODE NUMBER</span>
+                <span class="label-value" data-key="lineCode"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">PACK ID</span>
+                <span class="label-value" data-key="packId"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">BOX QUANTITY</span>
+                <span class="label-value" data-key="boxQty"></span>
+            </div>
+            <div class="row">
+                <span class="label-key">PRODUCT DESCRIPTION</span>
+                <span class="label-value" data-key="description"></span>
+            </div>
+
+            <!-- Corner Box Logic -->
+            <div class="corner-box hidden" data-key="cornerBox"></div>
+        </div>
+    </template>
+
+    <!-- Instruction Modal -->
+    <div id="instructionModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Instructions</h2>
+                <button class="close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <img src="instructions.png" alt="Label Instructions" class="instruction-img">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
